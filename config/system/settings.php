@@ -35,6 +35,9 @@ return [
             'loginLogo' => '',
             'loginLogoAlt' => '',
         ],
+        'visual_editor' => [
+            'showHiddenRecordsOfTables' => 'tt_content',
+        ],
     ],
     'FE' => [
         'cacheHash' => [
