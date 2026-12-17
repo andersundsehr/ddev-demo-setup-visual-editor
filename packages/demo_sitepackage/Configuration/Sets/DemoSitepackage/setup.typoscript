@@ -1,0 +1,6 @@
+tt_content.demo_2cols =< lib.contentElement
+tt_content.demo_2cols {
+  templateName = TwoColumns
+  templateRootPaths.20 = EXT:demo_sitepackage/Resources/Private/Templates/Content/
+  dataProcessing.100 = B13\Container\DataProcessing\ContentAreaProcessor
+}

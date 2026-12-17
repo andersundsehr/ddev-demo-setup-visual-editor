@@ -2,6 +2,7 @@ base: '/'
 baseVariants:
 dependencies:
   - typo3/theme-camino
+  - andersundsehr/demo-sitepackage
 languages:
   -
     title: English

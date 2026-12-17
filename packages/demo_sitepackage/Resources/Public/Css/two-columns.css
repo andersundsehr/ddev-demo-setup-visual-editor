@@ -1,0 +1,17 @@
+.two-columns {
+    display: grid;
+    gap: var(--spacing-l);
+}
+
+.two-columns__column {
+    --component-margin-top-first-child: 0;
+    --component-margin-bottom-last-child: 0;
+
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .two-columns {
+        grid-template-columns: 1fr 1fr;
+    }
+}

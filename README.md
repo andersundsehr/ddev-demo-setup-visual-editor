@@ -37,6 +37,12 @@ Use this workflow if you want to work on the project locally with DDEV.
 
 Its database export is produced via `ddev export-db`.
 
+### Site package and EXT:container
+
+The site package `packages/demo_sitepackage` adds the content element "2 Columns", a container of [EXT:container](https://github.com/b13/container).
+Its template renders the two columns with `f:render.contentArea`.
+The page "Home" contains an example in English and German.
+
 ## Standalone Docker Setup
 
 The standalone setup requires a MySQL service. Use the checked-in `docker-compose.yaml` to build locally:
