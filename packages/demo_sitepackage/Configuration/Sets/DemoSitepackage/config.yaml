@@ -1,0 +1,4 @@
+name: andersundsehr/demo-sitepackage
+label: 'Visual Editor Demo: site package'
+dependencies:
+  - typo3/theme-camino

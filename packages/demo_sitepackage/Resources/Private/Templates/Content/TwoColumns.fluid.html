@@ -1,0 +1,21 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Content/Default"/>
+
+<f:section name="Main">
+    <f:asset.css identifier="demo-two-columns" href="EXT:demo_sitepackage/Resources/Public/Css/two-columns.css"/>
+
+    <div class="two-columns">
+        <div class="two-columns__column">
+            <f:render.contentArea contentArea="{content.201}"/>
+        </div>
+        <div class="two-columns__column">
+            <f:render.contentArea contentArea="{content.202}"/>
+        </div>
+    </div>
+</f:section>
+
+</html>

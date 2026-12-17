@@ -1,0 +1,17 @@
+{
+	"name": "andersundsehr/demo-sitepackage",
+	"description": "Site package of the EXT:visual_editor demo: a container content element of EXT:container",
+	"license": "GPL-2.0-or-later",
+	"type": "typo3-cms-extension",
+	"version": "1.0.0",
+	"require": {
+		"b13/container": "^4.1",
+		"typo3/cms-core": "^14.3.0",
+		"typo3/theme-camino": "^14.3.0"
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "demo_sitepackage"
+		}
+	}
+}

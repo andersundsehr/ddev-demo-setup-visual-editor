@@ -19,6 +19,7 @@ RUN docker-service enable cron \
 USER application
 
 COPY --chown=application:application composer.json composer.lock /app/
+COPY --chown=application:application packages /app/packages/
 
 RUN composer install --no-interaction --prefer-dist
 
