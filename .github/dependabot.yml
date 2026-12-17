@@ -5,6 +5,25 @@ updates:
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
+    groups:
+      # The typo3/cms-* packages require each other in the same version.
+      # Dependabot can only update them together.
+      typo3:
+        patterns:
+          - "typo3/*"
+          - "typo3fluid/*"
+      typo3-security:
+        applies-to: security-updates
+        patterns:
+          - "typo3/*"
+          - "typo3fluid/*"
+      symfony:
+        patterns:
+          - "symfony/*"
+      symfony-security:
+        applies-to: security-updates
+        patterns:
+          - "symfony/*"
 
   - package-ecosystem: "docker"
     directory: "/"

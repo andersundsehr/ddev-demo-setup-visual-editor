@@ -1,0 +1,82 @@
+name: Dependabot auto-merge
+
+# Runs after the workflow "Container" has finished for a pull request.
+# The default branch has no required checks. Thus "gh pr merge --auto"
+# would merge at once, without a container build. This workflow merges
+# only after a successful build of the tested commit.
+on:
+  workflow_run:
+    workflows:
+      - Container
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Merge patch and minor updates of Dependabot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          pr="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '
+            [.[] | select(
+              .state == "open"
+              and .user.login == "dependabot[bot]"
+              and .base.ref == "main"
+              and .head.sha == env.HEAD_SHA
+            )][0].number // empty')"
+          if [ -z "$pr" ]; then
+            echo "No open Dependabot pull request has the head $HEAD_SHA."
+            exit 0
+          fi
+
+          author="$(gh api "repos/$REPO/commits/$HEAD_SHA" --jq '.author.login')"
+          if [ "$author" != "dependabot[bot]" ]; then
+            echo "The commit author is $author, not Dependabot."
+            exit 0
+          fi
+
+          verified="$(gh api "repos/$REPO/commits/$HEAD_SHA" \
+            --jq '.commit.verification.verified')"
+          if [ "$verified" != "true" ]; then
+            echo "The signature of the commit is not verified."
+            exit 0
+          fi
+
+          # Dependabot writes one "update-type" for each updated
+          # dependency into the commit message, also for groups.
+          message="$(gh api "repos/$REPO/commits/$HEAD_SHA" \
+            --jq '.commit.message')"
+          dependencies="$(grep -c '^- dependency-name: ' <<< "$message" || true)"
+          allowed="$(grep -cE '^  update-type: version-update:semver-(patch|minor)$' <<< "$message" || true)"
+          if [ "$dependencies" -eq 0 ]; then
+            echo "The commit message has no Dependabot metadata."
+            exit 0
+          fi
+
+          if [ "$allowed" -ne "$dependencies" ]; then
+            echo "Not all $dependencies updates are patch or minor updates."
+            exit 0
+          fi
+
+          gh pr merge "$pr" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+
+          # A merge with the GITHUB_TOKEN does not start the push workflows.
+          # Start the workflow "Container" for main, so that it publishes
+          # the image.
+          gh workflow run container.yml --repo "$REPO" --ref main
